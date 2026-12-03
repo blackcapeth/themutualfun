@@ -64,6 +64,7 @@
   .classpick button.active { border-color: #6b2338; color: #6b2338; background: #f1dfe2; }
   .classnote { font-size: 11.5px; color: #6b5a45; margin: 0 0 16px; font-family: -apple-system, Roboto, sans-serif; }
 
+  button.primary:disabled { opacity: 0.5; cursor: default; }
   button.primary {
     width: 100%;
     background: #6b2338;
@@ -302,8 +303,8 @@ function fmt(n) { return Math.round(n).toLocaleString(); }
 function updateHud() {
   document.getElementById('hudBook').textContent = fmt(bookValue);
   document.getElementById('hudBriefcase').textContent = fmt(briefcase);
-  document.getElementById('hudWeek').textContent = week + ' / ' + TOTAL_WEEKS;
-  document.getElementById('weekFill').style.width = Math.round((week - 1) / TOTAL_WEEKS * 100) + '%';
+  document.getElementById('hudWeek').textContent = Math.min(week, TOTAL_WEEKS) + ' / ' + TOTAL_WEEKS;
+  document.getElementById('weekFill').style.width = Math.round(Math.min(week - 1, TOTAL_WEEKS) / TOTAL_WEEKS * 100) + '%';
 }
 
 document.getElementById('startBtn').addEventListener('click', function(){
@@ -312,6 +313,7 @@ document.getElementById('startBtn').addEventListener('click', function(){
   bookValue = 1000 - info.cost * 0.5;
   briefcase = 0;
   week = 1;
+  document.getElementById('submitBtn').disabled = false;
   document.getElementById('setup').style.display = 'none';
   document.getElementById('game').style.display = 'block';
   updateHud();
@@ -324,6 +326,7 @@ document.getElementById('startBtn').addEventListener('click', function(){
 });
 
 document.getElementById('submitBtn').addEventListener('click', function(){
+  if (week > TOTAL_WEEKS) return;
   var risk = parseInt(document.getElementById('risk').value) / 100;
   var payout = parseInt(document.getElementById('payout').value) / 100;
   var expense = parseInt(document.getElementById('expense').value) / 100;
@@ -359,6 +362,7 @@ document.getElementById('submitBtn').addEventListener('click', function(){
   updateHud();
 
   if (week > TOTAL_WEEKS) {
+    this.disabled = true;
     setTimeout(runContinuationVote, 900);
   }
 });
